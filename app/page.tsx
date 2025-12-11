@@ -1,65 +1,139 @@
-import Image from "next/image";
+"use client"
+
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    const route = useRouter()
+    const [isLogin, setIsLogin] = useState(true);
+    const [isTeacher, setIsTeacher] = useState(false)
+    const [createUser, setCreateUser] = useState({ firstname: '', lastname: '', username: '', password: '', studentClass: '' });
+    const [message, setMessage] = useState("")
+    const [loginUser, setLoginUserr] = useState({ username: '', password: '' })
+
+
+    //console.log(createUser, 'ddddddddd')
+
+    const handleSubmit = () => {
+        if (!isLogin) {
+            fetch("http://localhost:8080/api/v1/create-user", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(createUser),
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("Request failed: " + res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    setMessage(data.data)
+                    console.log(data)
+                })
+                .catch(err => console.error(err));
+        }else{
+
+            fetch("http://localhost:8080/api/v1/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(loginUser),
+        })
+            .then(res => {
+                if (!res.ok) throw new Error("Request failed: " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                //setMessage(data.data)
+                localStorage.setItem('token', data.data)
+                console.log(data)
+                setTimeout(() => {
+                    route.push("/questions")
+                }, 3000);
+            })
+            .catch(err => console.error(err));
+        }
+
+
+        
+    }
+
+
+    //
+
+    return (
+        <div className="flex flex-col w-full h-screen justify-center items-center">
+            <div className="w-[400px] h-[600px] rounded-lg border-1 border-gray-200 bg-blue-500 py-8 shadow-lg">
+                <p className="text-center text-[22px] font-bold text-white">
+                    {isLogin ? "Login" : "Register"}
+                </p>
+                <br></br>
+                <br></br>
+
+                {isLogin ?
+                    <div className="flex flex-col w-full justify-center items-center">
+                        <input type="text" placeholder="Enter user name" className="bg-white h-[40px] rounded-sm w-[300px] px-1" onChange={(e) => setLoginUserr(prev => ({ ...prev, username: e.target.value }))} />
+                        <br />
+                        <input type="text" placeholder="Enter password " className="bg-white h-[40px] rounded-sm w-[300px] px-1" onChange={(e) => setLoginUserr(prev => ({ ...prev, password: e.target.value }))} />
+                        <br />
+                    </div>
+                    : (
+                        <div className="flex flex-col w-full justify-center items-center">
+                            <input type="text" placeholder="Enter first name" className="bg-white h-[40px] rounded-sm w-[300px] px-1" onChange={(e) => setCreateUser(prev => ({ ...prev, firstname: e.target.value }))} />
+                            <br />
+                            <input type="text" placeholder="Enter last name " className="bg-white h-[40px] rounded-sm w-[300px] px-1" onChange={(e) => setCreateUser(prev => ({ ...prev, lastname: e.target.value }))} />
+                            <br />
+                            {/* <input type="text" placeholder="Enter user name " className="bg-white h-[40px] rounded-sm w-[300px] px-1" />
+                        <br /> */}
+
+                            {/* <input type="text" placeholder="Enter student class " className="bg-white h-[40px] rounded-sm w-[300px] px-1" />
+                        <br /> */}
+
+                            {isTeacher ? "" : <select className="w-[300px] h-[40px] block px-3 py-2 border border-gray-300 bg-white rounded-lg 
+                            text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setCreateUser(prev => ({ ...prev, studentClass: e.target.value }))}>
+                                <option>Select class</option>
+                                <option>Primary1</option>
+                                <option>Primary2</option>
+                                <option>Primary3</option>
+                                <option>Primary4</option>
+                                <option>Primary5</option>
+                                <option>Primary6</option>
+                                <option>Primary7</option>
+                            </select>}
+
+
+                        </div>
+                    )}
+                <br />
+                <div className="flex w-full justify-center items-center">
+                    <input type="button" value="Submit" className="bg-blue border-2 border-white h-[40px] rounded-sm w-[150px] px-1 text-white hover:shadow-xl 
+                    hover:-translate-y-1 transition-all duration-300" onClick={() => handleSubmit()} />
+                </div>
+                <br></br>
+                <p className="text-center">{message}</p>
+                <br></br>
+                {!isLogin ? <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => setIsLogin(!isLogin)}>Login</p>
+                    :
+                    <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => setIsLogin(!isLogin)}>Register</p>}
+
+
+                <br></br>
+                {isLogin ? "" : <div className="flex w-full justify-center items-center cursor-pointer">
+                    <p className="text-center text-[16px] text-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => {
+                        setIsTeacher(!isTeacher)
+                    }
+                    } >Student</p><div />
+                    <p className="text-center text-[16px] text-white">---</p>
+                    <p className="text-center text-[16px] text-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => {
+                        setIsTeacher(!isTeacher)
+                    }}>Teacher</p>
+                </div>}
+            </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+
+    );
 }

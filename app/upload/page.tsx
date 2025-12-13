@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react"
 import { Plus, Upload, Minus } from 'lucide-react';
-import StarterKit from "@tiptap/starter-kit";
 import TiptapEditor from "@/app/components/editor"
+import Modal from "../components/modal";
 
 type Question = {
     questionNumber: number;
@@ -17,6 +17,7 @@ type Question = {
 const SetQuestions = () => {
 
 
+    const [open, setOpen] = useState(false);
     const [count, setCount] = useState(0)
     const [questionsList, setQuestionsList] = useState([count])
     const [data, setData] = useState([])
@@ -31,7 +32,7 @@ const SetQuestions = () => {
 
 
 
-    console.log(typeof currentQuestion.correctAnswer, "SASASASASA", storeQuestions.length - count, 'GDGDGD', count, storeQuestions)
+    console.log(currentQuestion, "SASASASASA", 'this is a test of trim'.trim(), storeQuestions)
 
     const addQuestions = () => {
         setStoreQuestions(prev => [...prev, currentQuestion])
@@ -70,23 +71,20 @@ const SetQuestions = () => {
 
 
     const increamentList = () => {
-        if (storeQuestions.length >= 0 && currentQuestion.correctAnswer !== "") {
+
+        if (storeQuestions.length >= 0) {
             setCount(count + 1)
-            addQuestions()
             setQuestionsList(prev => {
                 return [...prev, count + 1]
             })
         }
-
-
+        addQuestions()
     }
 
     const decreamentList = () => {
 
         const isLastQuestion = storeQuestions.length - count === 1;
         const noAnswerSelected = currentQuestion.correctAnswer === "";
-
-
 
         if (count > 0) {
             setCount(count - 1)
@@ -98,7 +96,48 @@ const SetQuestions = () => {
             removeQuestion()
 
         }
+    }
 
+    const filterEmptydata = () => {
+        let newStore = storeQuestions.filter(item => item.questionText !== "")
+        console.log(newStore, 'GHGHGHGHG')
+
+        setStoreQuestions(newStore)
+    }
+
+
+    const submitQuestions = () => {
+
+        const token = localStorage.getItem("token");
+        const url = `http://localhost:8080/api/v1/add-questions`;
+
+        let data = {
+            name: "English",
+            studentClass: "primary5",
+            currentQuestion: storeQuestions,
+            teacherUsername: "Kingsley.Ony"
+        }
+
+        fetch(url, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json" // optional, useful if sending JSON body
+            },
+            body: JSON.stringify(data),
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok " + response.statusText);
+                }
+                return response.json(); // parse JSON body
+            })
+            .then((data) => {
+                console.log(data, 'FAFAFAFAFAF');
+            })
+            .catch((error) => {
+                console.error("Fetch error:", error);
+            });
     }
 
 
@@ -111,8 +150,9 @@ const SetQuestions = () => {
         <div className="flex w-[100%] h-screen justify-center items-center bg-blue-400 p-8">
             <div className="bg-white w-[90%] h-full p-2 overflow-scroll">
                 <div className="flex w-full h-[100px] justify-between px-8 py-6">
-                    <span className="space-y-4">
+                    <span>
                         <p>Teacher's Name: Munachimso Onyelo</p>
+                        <p>Subject: Maths</p>
                         <p>Class: Primary 1</p>
 
 
@@ -153,6 +193,7 @@ const SetQuestions = () => {
                                     text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setOptionTwo(prev => (
                                             {
                                                 ...prev,
+                                                choice: 'b',
                                                 answer: e.target.value
 
                                             }))} />
@@ -160,11 +201,13 @@ const SetQuestions = () => {
                                     text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setOptionThree(prev => (
                                             {
                                                 ...prev,
+                                                choice: 'c',
                                                 answer: e.target.value
                                             }))} />
                                         <input type="text" placeholder="option d" className="h-[40px] block px-3 py-2 border border-gray-300 bg-white rounded-lg 
                                     text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setOptionFour(prev => ({
                                             ...prev,
+                                            choice: 'd',
                                             answer: e.target.value
                                         }))} />
                                         <input type="text" placeholder="Correct answer" className="h-[40px] block px-3 py-2 border border-gray-300 bg-white rounded-lg 
@@ -177,7 +220,7 @@ const SetQuestions = () => {
                         }
 
                     </div>
-
+   
 
 
                 </div>
@@ -187,13 +230,53 @@ const SetQuestions = () => {
                         <Minus size={42} className="cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => decreamentList()} />
                         <Plus size={42} className="cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => increamentList()} />
                     </div>
-                    <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center"> <input type="button" value="Submit questions" /></span>
+                    <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center"> <input type="button" value="Submit questions" onClick={() => {
+                        filterEmptydata()
+                        setOpen(true)
+                    }} /></span>
                 </div>
 
 
 
 
             </div>
+
+            <Modal isOpen={open} onClose={() => setOpen(false)} questions={true}>
+                <h2 className="text-md font-medium mb-3"> Total questions: {storeQuestions.length}</h2>
+                <div className="h-[650px] p-4 space-y-2  overflow-scroll">
+
+                    {
+                        storeQuestions.map((val, id) => (
+                            <div key={id} >
+                                <p>{val.questionNumber}. {val.questionText}</p>
+                                <p>
+                                    {val.options.map(opt => (
+                                        <React.Fragment key={opt.choice}>
+                                            {opt.choice}.{opt.answer}  {"    "}
+                                        </React.Fragment>
+                                    ))}
+
+                                    {val.correctAnswer}
+                                </p>
+
+                            </div>
+                        )
+                        )}
+
+                </div>
+
+                <div className="space-x-4">
+                    <button
+                        onClick={() => {
+                            submitQuestions()
+                            setOpen(false)
+                        }}
+                        className="bg-red-500 text-white px-4 py-1 rounded"
+                    >
+                        Publish
+                    </button>
+                </div>
+            </Modal>
         </div>
     )
 }

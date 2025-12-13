@@ -35,11 +35,10 @@ const Questions = () => {
     const [toggle2, setToggle2] = useState(false)
     const [studentClass, setStudentClass] = useState("")
     const [subject, setSubject] = useState("")
-    const [data, setData] = useState('')
     const [questions, setQuestions] = useState<Option[]>([])
 
 
-    console.log(selectedAnswers[count], 'dddddddddddddd', count + 1)
+    console.log(selectedAnswers, 'dddddddddddddd', questions)
 
     const getSelectedAnsswers = (selectedAnswer: string, questionNumber: any) => {
         console.log(questionNumber, 'HBHBHBH')
@@ -155,16 +154,19 @@ const Questions = () => {
                                 :
                                 <p className="cursor-pointer hover:font-bold hover:text-blue-500" onClick={() => setToggle2(!toggle2)}> {subject}</p>
                             }
-
                         </span>
 
-                        <div className="flex space-x-2  items-center"><p>Timer:</p> <CountdownTimer initialSeconds={120} /></div>
+                        <div className="flex space-x-2  items-center"><p>Timer:</p> {questions.length !== 0 ? <CountdownTimer initialSeconds={120} /> : "0.00"}</div>
                     </span>
                 </div>
                 <div className="flex w-full justify-around">
-                    <div >
+                    {questions.length !== 0 ? <div >
                         <p>Question  {questions && questions[count]?.questionNumber}</p>
-                    </div>
+                    </div> :
+                        <div >
+                            <p className="font-bold">Questions loading...</p>
+                        </div>}
+
                 </div>
 
                 <div className="px-8 py-6 space-y-8 my-4">
@@ -182,14 +184,10 @@ const Questions = () => {
                                                 <input
                                                     type="radio"
                                                     name="answer"
-                                                    value={selectedAnswers[count]?.questionNumber === 1 ? selectedAnswers[count]?.selectedAnswer :
-                                                        selectedAnswers[count]?.questionNumber === 2 ? selectedAnswers[count]?.selectedAnswer :
-                                                            selectedAnswers[count]?.questionNumber === 3 ? selectedAnswers[count]?.selectedAnswer : val.answer}
-                                                    checked={selectedAnswers[count]?.selectedAnswer === val.answer || selectedAnswers[count]?.selectedAnswer === val.answer
-                                                        || selectedAnswers[count]?.selectedAnswer === val.answer || selectedAnswers[count]?.selectedAnswer === val.answer}
+                                                    value={val.answer}
+                                                    checked={selectedAnswers[count]?.selectedAnswer === val.answer}
                                                     onChange={(e) => {
                                                         getSelectedAnsswers(e.target.value, questions[count].questionNumber)
-
                                                         console.log(e.target.value, '----------------')
                                                     }}
                                                     className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 mr-4"
@@ -206,31 +204,32 @@ const Questions = () => {
 
                 </div>
 
-                <div className="py-8 px-8 space-x-6">
-                    {
-                        count > 0 ? <input type="button" value="Previous" className="bg-blue-400 py-3 px-6" onClick={() => {
-                            setSelected("")
-                            setCount(count - 1)
+                {
+                    questions.length !== 0 ? <div className="py-8 px-8 space-x-6">
+                        {
+                            count > 0 ? <input type="button" value="Previous" className="bg-blue-400 py-3 px-6" onClick={() => {
+                                setSelected("")
+                                setCount(count - 1)
+                            }
+                            } /> :
+                                <input type="button" value="Previous" className="bg-blue-400 py-3 px-6" />
                         }
-                        } /> :
-                            <input type="button" value="Previous" className="bg-blue-400 py-3 px-6" />
-                    }
 
+                        {
+                            count !== questions.length - 1 ? <input type="button" value="Next" className="bg-blue-400 py-3 px-6" onClick={() => {
+                                setSelected("")
+                                setCount(count + 1)
+                            }} />
+                                :
+                                <input type="button" value="Submit" className="bg-blue-400 py-3 px-6" onClick={() => setOpen(true)} />
+                        }
+                    </div> : ""
+                }
 
-                    {
-                        count !== questions.length - 1 ? <input type="button" value="Next" className="bg-blue-400 py-3 px-6" onClick={() => {
-                            setSelected("")
-                            setCount(count + 1)
-                        }} />
-                            :
-                            <input type="button" value="Submit" className="bg-blue-400 py-3 px-6" onClick={() => setOpen(true)} />
-                    }
-
-                </div>
 
             </div>
 
-            <Modal isOpen={open} onClose={() => setOpen(false)}>
+            <Modal isOpen={open} onClose={() => setOpen(false)} questions={false}>
                 <h2 className="text-md font-medium mb-3"> {selectedAnswers.length < questions.length ? "Answer all test questions" : "Are you sure you want to submit now?"}</h2>
 
 

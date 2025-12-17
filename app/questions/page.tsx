@@ -177,26 +177,31 @@ const Questions = () => {
                             <div>
                                 <p>{questions && questions[count]?.questionText}</p>
                                 {
-                                    questions && questions[count]?.options?.map((val, id) => (
-                                        <div key={id}>
-                                            <label className="flex items-center space-x-2">
-                                                {val.choice} <div className="ml-2" />
-                                                <input
-                                                    type="radio"
-                                                    name="answer"
-                                                    value={val.answer}
-                                                    checked={selectedAnswers[count]?.selectedAnswer === val.answer}
-                                                    onChange={(e) => {
-                                                        getSelectedAnsswers(e.target.value, questions[count].questionNumber)
-                                                        console.log(e.target.value, '----------------')
-                                                    }}
-                                                    className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 mr-4"
-                                                />
-                                                <span> {val.answer}</span>
-                                            </label>
-                                        </div>
-                                    ))
+                                    questions[count]?.options[0]?.answer || questions[count]?.options[1]?.answer || questions[count]?.options[2]?.answer 
+                                    || questions[count]?.options[3]?.answer === "" ? <input type="text" className="py-2 px-2 rounded-md border mt-8" 
+                                    placeholder="Type your answer" onChange={(e)=>getSelectedAnsswers(e.target.value, questions[count].questionNumber)}/> :
+                                        questions && questions[count]?.options?.map((val, id) => (
+                                            <div key={id}>
+
+                                                <label className="flex items-center space-x-2">
+                                                    {val.choice} <div className="ml-2" />
+                                                    <input
+                                                        type="radio"
+                                                        name="answer"
+                                                        value={val.answer}
+                                                        checked={selectedAnswers[count]?.selectedAnswer === val.answer}
+                                                        onChange={(e) => {
+                                                            getSelectedAnsswers(e.target.value, questions[count].questionNumber)
+                                                            console.log(e.target.value, '----------------')
+                                                        }}
+                                                        className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 mr-4"
+                                                    />
+                                                    <span> {val.answer}</span>
+                                                </label>
+                                            </div>
+                                        ))
                                 }
+
 
                             </div>
                         ) : ""

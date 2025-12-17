@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Plus, Upload, Minus } from 'lucide-react';
 import TiptapEditor from "@/app/components/editor"
 import Modal from "../components/modal";
@@ -29,10 +29,20 @@ const SetQuestions = () => {
     const [optionFour, setOptionFour] = useState({ choice: 'd', answer: '' })
     const [correct, setCorrect] = useState('')
     const [storeQuestions, setStoreQuestions] = useState<Question[]>([])
+    const [file, setFile] = useState(null)
+    const [isFile, setIsfile] = useState(false)
+
+
+    console.log(file, 'VVVVVVVVVVV')
 
 
 
-    console.log(currentQuestion, "SASASASASA", 'this is a test of trim'.trim(), storeQuestions)
+    const handleFileChange = (e: any) => {
+        const file = e.target.files[0];
+        setFile(file);
+        setIsfile(true)
+    };
+
 
     const addQuestions = () => {
         setStoreQuestions(prev => [...prev, currentQuestion])
@@ -105,9 +115,27 @@ const SetQuestions = () => {
         setStoreQuestions(newStore)
     }
 
+    const uploadFile = async () => {
+        const token = localStorage.getItem("token");
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("http://localhost:8080/api/v1/upload", {
+            method: "POST",
+            body: formData, // ✅ NO headers
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        });
+
+        const data = await response.json();
+        console.log(data);
+    };
+
 
     const submitQuestions = () => {
-
         const token = localStorage.getItem("token");
         const url = `http://localhost:8080/api/v1/add-questions`;
 
@@ -117,6 +145,8 @@ const SetQuestions = () => {
             currentQuestion: storeQuestions,
             teacherUsername: "Kingsley.Ony"
         }
+
+        console.log(data, 'TTTTTTTTTTTTTTTTT')
 
         fetch(url, {
             method: "POST",
@@ -158,7 +188,7 @@ const SetQuestions = () => {
 
                     </span>
                     <span className="space-y-4">
-                        <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center"> <input type="button" value="Import questions" /> <Upload /></span>
+                        <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center"> <input type="file" onChange={handleFileChange} placeholder="Upload questions" /> <Upload /></span>
                         <select className="h-[40px] block px-3 py-2 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option>Select subject</option>
                             <option>Mathematics</option>
@@ -220,7 +250,7 @@ const SetQuestions = () => {
                         }
 
                     </div>
-   
+
 
 
                 </div>
@@ -230,10 +260,16 @@ const SetQuestions = () => {
                         <Minus size={42} className="cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => decreamentList()} />
                         <Plus size={42} className="cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300" onClick={() => increamentList()} />
                     </div>
-                    <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center"> <input type="button" value="Submit questions" onClick={() => {
-                        filterEmptydata()
-                        setOpen(true)
-                    }} /></span>
+                    <span className="flex space-x-2 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center">
+                        {isFile ? <input type="button" value="Submit questions" onClick={() => {
+                            uploadFile()
+                        }} /> :
+                            <input type="button" value="Submit questions" onClick={() => {
+                                filterEmptydata()
+                                setOpen(true)
+                            }} />}
+
+                    </span>
                 </div>
 
 

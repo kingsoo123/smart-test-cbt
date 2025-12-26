@@ -4,6 +4,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { BarLoader } from "react-spinners";
+
 
 
 export default function Home() {
@@ -13,11 +15,49 @@ export default function Home() {
     const [createUser, setCreateUser] = useState({ firstname: '', lastname: '', username: '', password: '', studentClass: '' });
     const [message, setMessage] = useState("")
     const [loginUser, setLoginUserr] = useState({ username: '', password: '' })
+    const [loading, setLoading] = useState(false)
 
+    const routeCall = (token: string, username: string) => {
+        const url = `http://localhost:8080/api/v1/user?username=${username}`
 
-    //console.log(createUser, 'ddddddddd')
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok " + response.statusText);
+                }
+                return response.json(); // parse JSON body
+            })
+            .then((data) => {
+                if (data.data.studentClass === "") {
+                    localStorage.setItem("firstname", data.data.firstname)
+                    localStorage.setItem("lastname", data.data.lastname)
+                    localStorage.setItem("username", data.data.username)
+                    route.push("/dashboard")
+
+                } else {
+                    localStorage.setItem("firstname", data.data.firstname)
+                    localStorage.setItem("lastname", data.data.lastname)
+                    localStorage.setItem("stdClass", data.data.studentClass)
+                    localStorage.setItem("username", data.data.username)
+                    route.push("/questions")
+                }
+
+                console.log(data.data, 'FAFAFAFAFAF::::::::::');
+            })
+            .catch((error) => {
+                console.error("Fetch error:", error);
+            });
+
+    }
 
     const handleSubmit = () => {
+        setLoading(true)
         if (!isLogin) {
             fetch("http://localhost:8080/api/v1/create-user", {
                 method: "POST",
@@ -33,8 +73,12 @@ export default function Home() {
                 .then(data => {
                     setMessage(data.data)
                     console.log(data)
+                    setLoading(false)
                 })
-                .catch(err => console.error(err));
+                .catch(err =>{
+                    setLoading(false)
+                    console.error(err)
+                });
         } else {
 
             fetch("http://localhost:8080/api/v1/auth/login", {
@@ -51,12 +95,16 @@ export default function Home() {
                 .then(data => {
                     //setMessage(data.data)
                     localStorage.setItem('token', data.data)
-                    console.log(data)
                     setTimeout(() => {
-                        route.push("/questions")
+                        routeCall(data.data, loginUser.username)
                     }, 3000);
+
+                    setLoading(false)
                 })
-                .catch(err => console.error(err));
+                .catch(err => {
+                    setLoading(false)
+                    console.error(err)
+                });
         }
 
 
@@ -118,9 +166,13 @@ export default function Home() {
                     <br></br>
                     <p className="text-center">{message}</p>
                     <br></br>
-                    {!isLogin ? <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => setIsLogin(!isLogin)}>Login</p>
+                    {!isLogin ? <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => {
+                        setIsLogin(!isLogin), setMessage("")
+                    }}>Login</p>
                         :
-                        <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => setIsLogin(!isLogin)}>Register</p>}
+                        <p className="text-center text-[16px] text-white cursor-pointer" onClick={() => {
+                            setIsLogin(!isLogin), setMessage("")
+                        }}>Register</p>}
 
 
                     <br></br>
@@ -134,11 +186,20 @@ export default function Home() {
                             setIsTeacher(!isTeacher)
                         }}>Teacher</p>
                     </div>} */}
+                    <div className="flex justify-center items-center w-full">
+                        <BarLoader
+                            aria-label="Loading Spinner"
+                            data-testid="loader"
+                            loading={loading}
+                        />
+                    </div>
+
                 </div>
+
             </div>
 
             <div className="flex w-[50%] h-screen justify-center items-center">
-                <Image src={"/assets/pic.jpg"} alt="Students" width={600} height={900} className="w-full h-full rounded-l-4xl rounded-r-none object-cover"/>
+                <Image src={"/assets/pic.jpg"} alt="Students" width={600} height={900} className="w-full h-full rounded-l-4xl rounded-r-none object-cover" />
             </div>
         </div>
 

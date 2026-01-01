@@ -220,8 +220,9 @@ const Questions = () => {
                                     <option>Select subject</option>
                                     <option>Maths</option>
                                     <option>English</option>
-                                    <option>Science</option>
-                                    <option>Sports</option>
+                                    <option>ICT</option>
+                                    <option>Civic</option>
+                                     <option>Science</option>
                                 </select>
                                     :
                                     <p className="cursor-pointer hover:font-bold hover:text-blue-500" onClick={() => setToggle2(!toggle2)}> {subject}</p>

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import type { TableColumnsType, TableProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { Printer } from 'lucide-react';
+import { ExportAsPdf } from "@siamf/react-export";
+
 
 
 
@@ -99,19 +101,21 @@ const Tables = () => {
 
   return (
     <div className="flex w-[100%] h-screen  justify-center items-center bg-blue-400 p-8">
-      <div className="bg-white w-[90%]  p-6">
+      <div className="bg-white w-[90%] h-full p-6">
         <div className='flex  justify-between py-8'>
           <CornerUpLeft className="cursor-pointer" onClick={() => route.back()} />
           <p className='font-semibold text-4xl underline'>
             ALL STUDENTS RECORDS
           </p>
-          <span className='flex space-x-4 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center'>
-            <strong>Print</strong>
-            <Printer />
+          <span className='flex space-x-4 bg-blue-400 py-2 px-6 rounded-lg justisfy-center items-center'>           
+            <ExportAsPdf data={data} headers={["First Name", "Last Name", "Subjects", "Score", "Class", "Date submitted"]} title='StudentsRecord' fileName='StudentsRecord'>
+              {props => <button {...props}>Export PDF</button>}
+            </ExportAsPdf>
+             <Printer />
           </span>
         </div>
         hehehe
-        <Table<DataType> columns={columns} dataSource={data} onChange={onChange} />
+        <Table<DataType> columns={columns} dataSource={data} onChange={onChange} rowKey={"id"}/>
       </div>
     </div>
   )

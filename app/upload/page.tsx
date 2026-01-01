@@ -6,6 +6,8 @@ import TiptapEditor from "@/app/components/editor"
 import Modal from "../components/modal";
 import { useRouter } from "next/navigation";
 import Swal from 'sweetalert2'
+import { BarLoader } from "react-spinners";
+
 
 
 
@@ -38,6 +40,8 @@ const SetQuestions = () => {
     const [stdClass, setStdClass] = useState("")
     const [subject, setSubject] = useState("")
     const [scores, setScores] = useState("")
+    const [loading, setLoading] = useState(false)
+
 
 
 
@@ -117,6 +121,7 @@ const SetQuestions = () => {
     }
 
     const uploadFile = async () => {
+        setLoading(true)
         const token = localStorage.getItem("token");
         if (!file) return;
 
@@ -138,11 +143,14 @@ const SetQuestions = () => {
             text: "Questions have been created",
             icon: "success"
         });
+        setFile(null);
+        setIsfile(false)
+        setLoading(false)
     };
 
 
     const submitQuestions = () => {
-
+        setLoading(true)
         const token = localStorage.getItem("token");
         const url = `http://localhost:8080/api/v1/add-questions`;
 
@@ -178,9 +186,11 @@ const SetQuestions = () => {
                     });
 
                     setOpen(false)
+                    setLoading(false)
                 })
                 .catch((error) => {
                     console.error("Fetch error:", error);
+                    setLoading(false)
                 });
         } else {
             //alert("subject and student class is not selected")
@@ -218,10 +228,11 @@ const SetQuestions = () => {
                             <select className="h-[40px] block px-3 py-2 border border-gray-300 bg-white 
                             rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setSubject(e.target.value)}>
                                 <option>Select subject</option>
-                                <option>Mathematics</option>
+                                <option>Maths</option>
                                 <option>English</option>
+                                <option>ICT</option>
+                                <option>Civic</option>
                                 <option>Science</option>
-                                <option>Sports</option>
                             </select>
                             <select className="h-[40px] block px-3 py-2 border border-gray-300 
                             bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 
@@ -229,8 +240,8 @@ const SetQuestions = () => {
                                 <option>Select class</option>
                                 <option>Primary3</option>
                                 <option>Primary4</option>
-                                <option>Primary4</option>
                                 <option>Primary5</option>
+                                <option>Primary6</option>
                             </select>
 
 
@@ -324,7 +335,13 @@ const SetQuestions = () => {
                 </div>
 
 
-
+                <div className="flex w-full justify-center items-center">
+                    <BarLoader
+                        aria-label="Loading Spinner"
+                        data-testid="loader"
+                        loading={loading}
+                    />
+                </div>
 
             </div>
 

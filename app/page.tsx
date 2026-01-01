@@ -146,13 +146,10 @@ export default function Home() {
                                 {isTeacher ? "" : <select className="w-[300px] h-[40px] block px-3 py-2 border border-gray-300 bg-white rounded-lg 
                             text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onChange={(e) => setCreateUser(prev => ({ ...prev, studentClass: e.target.value }))}>
                                     <option>Select class</option>
-                                    <option>Primary1</option>
-                                    <option>Primary2</option>
                                     <option>Primary3</option>
                                     <option>Primary4</option>
                                     <option>Primary5</option>
                                     <option>Primary6</option>
-                                    <option>Primary7</option>
                                 </select>}
 
 

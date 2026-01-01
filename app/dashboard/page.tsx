@@ -18,6 +18,10 @@ const Dashoard = () => {
                         Create questions
                     </span>
 
+                      <span className="bg-blue-400 rounded-2xl px-6 py-4 cursor-pointer text-white font-semibold" onClick={()=>route.push("/subjects")}>
+                        View all subjects
+                    </span>
+
                     <span className="bg-blue-400 rounded-2xl px-6 py-4 cursor-pointer text-white font-semibold" onClick={()=>route.push("/records")}>
                         View all students records
                     </span>
